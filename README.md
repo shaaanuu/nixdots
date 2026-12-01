@@ -19,12 +19,12 @@ NixOS config for a minimal SwayFX setup.
 | Terminal | [Foot](https://codeberg.org/dnkl/foot) |
 | Notifications | [Mako](https://github.com/emersion/mako) |
 | Editor | [Zed](https://zed.dev/) + [Neovim](https://github.com/neovim/neovim) + [VSCodium](https://github.com/VSCodium/vscodium) |
-| Browser | [Zen Browser](https://zen-browser.app/) (will remove in the future) + [LibreWolf](https://librewolf.net/)|
+| Browser | [LibreWolf](https://librewolf.net/)|
 | File manager | [Yazi](https://github.com/sxyazi/yazi) + [Thunar](https://gitlab.xfce.org/xfce/thunar) |
 | Shell | [Zsh](https://www.zsh.org/) + [Oh-My-Zsh](https://github.com/ohmyzsh/ohmyzsh) |
 | Login | [SDDM](https://github.com/sddm/sddm/) + [SilentSDDM](https://github.com/uiriansan/SilentSDDM) |
 | Theme | [Catppuccin Mocha (color scheme)](https://catppuccin.com/palette/) + [Papirus-Dark (icons)](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme/) + [Bibata-Modern-Classic (cursor)](https://github.com/ful1e5/Bibata_Cursor) |
-| AI | [opencode](https://opencode.ai/) + [ollama](https://ollama.com/) |
+| AI | [opencode](https://opencode.ai/) |
 
 ## Fresh Install
 
@@ -66,16 +66,6 @@ LibreWolf with:
 - DNS-over-HTTPS via [Quad9](https://quad9.net/) in TRR-only mode.
 - Vertical tabs, smooth-scrolling tweaks, and custom `userChrome.css`.
 
-### `modules/zen.nix`
-
-Zen Browser (beta) with:
-
-- Forced extensions: [uBlock Origin](https://addons.mozilla.org/en-US/firefox/addon/ublock-origin/) + [Nook startpage](https://addons.mozilla.org/en-US/firefox/addon/startpage-nook/) (built by [me](https://github.com/shaaanuu/nook)).
-- [Betterfox](https://github.com/yokoffing/BetterFox) (Fastfox + Securefox + Peskyfox)
-- DNS-over-HTTPS via [Quad9](https://quad9.net/)
-- [DDG](https://duckduckgo.com/) as default search + [`@nix`](https://search.nixos.org/packages), [`@w`](https://www.wikipedia.org/) aliases
-- Telemetry, pocket, studies all disabled
-
 ### `modules/wireguard.nix`
 
 ProtonVPN WireGuard interface. Needs private key at:
@@ -89,9 +79,11 @@ snvim /etc/wireguard/proton.key  # paste the key
 
 Custom screenshot tool made by [me](https://github.com/shaaanuu/swaycut). Bindings are `Print`, `Super+Print`, `Super+Shift+Print`.
 
-### `modules/flutter.nix`
+### `modules/android.nix`
 
-Run this once after initial setup, and again any time you modify android package versions in `flutter.nix`.
+Android SDK with flutter.
+
+Run this once after initial setup, and again any time you modify android package versions in `android.nix`.
 
 ```bash
 flutter config --android-sdk "$ANDROID_HOME"
@@ -106,8 +98,6 @@ flutter config --android-sdk "$ANDROID_HOME"
 | `clean` | `sudo nix-collect-garbage -d` |
 | `vpn` | Start WireGuard ProtonVPN |
 | `vpn-off` | Stop WireGuard ProtonVPN |
-| `ai` | Start ollama |
-| `ai-off` | Stop ollama |
 | `snvim` | `sudo -E nvim` (preserves env, so the theme works) |
 | `shutdown` | `sudo shutdown now` |
 | `restart` / `reboot` | `sudo reboot now` |
