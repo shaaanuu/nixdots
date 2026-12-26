@@ -19,6 +19,7 @@ tooltip {
 #clock,
 #pulseaudio,
 #backlight,
+#battery,
 #custom-power,
 #network,
 #custom-menu {
@@ -67,6 +68,7 @@ tooltip {
 
 #pulseaudio,
 #backlight,
+#battery,
 #custom-power,
 #network,
 #custom-menu {

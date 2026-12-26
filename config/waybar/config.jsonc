@@ -2,7 +2,7 @@
   "position": "top",
   "modules-left": ["custom/menu", "sway/workspaces"],
   "modules-center": ["clock"],
-  "modules-right": ["network", "pulseaudio", "backlight", "custom/power"],
+  "modules-right": ["network", "pulseaudio", "backlight", "battery", "custom/power"],
 
   "sway/workspaces": {
     "format": "{name}"
@@ -49,6 +49,14 @@
     "tooltip-format": "{percent}%",
     "on-scroll-up": "brightnessctl set +5%",
     "on-scroll-down": "brightnessctl set $([ $(brightnessctl i -m | cut -d, -f4 | tr -d '%') -gt 5 ] && echo 5%- || echo 5%)"
+  },
+
+  "battery": {
+    "format": "{icon}",
+    "format-icons": {
+      "default": ["", "", "", "", ""]
+    },
+    "tooltip-format": "{capacity}%"
   },
 
   "custom/power": {
