@@ -1,4 +1,4 @@
-{ config, pkgs, lib, inputs, ... }:
+{ config, pkgs, lib, inputs, unstable, hostName, ... }:
 
 let
   dots = "/etc/nixos/config";
@@ -84,7 +84,8 @@ in
       theme = "spiderverse";
     };
     shellAliases = {
-      update = "sudo nixos-rebuild switch --flake /etc/nixos#nixos";
+      update =
+        "sudo nixos-rebuild switch --flake /etc/nixos#${hostName}";
       upgrade = "sudo nix flake update --flake /etc/nixos";
       clean = "sudo nix-collect-garbage -d";
       shutdown = "sudo shutdown now";

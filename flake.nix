@@ -38,26 +38,41 @@
   let
     system = "x86_64-linux";
     unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
+
+    mkHost = hostName:
+      nixpkgs.lib.nixosSystem {
+        inherit system;
+
+        specialArgs = {
+          inherit inputs hostName;
+        };
+
+        modules = [
+          ./hosts/${hostName}/default.nix
+
+          home-manager.nixosModules.home-manager
+
+          {
+            home-manager = {
+              useGlobalPkgs = true;
+              useUserPackages = true;
+
+              backupFileExtension = "backup";
+
+              extraSpecialArgs = {
+                inherit inputs unstable hostName;
+              };
+
+              users.shaaanuu = import ./home.nix;
+            };
+          }
+        ];
+      };
   in
   {
-    nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
-      system = system;
-      modules = [
-        ./configuration.nix
-        ./modules/sddm.nix
-        ./modules/gimp.nix
-        home-manager.nixosModules.home-manager
-        {
-          home-manager = {
-            useGlobalPkgs = true;
-            useUserPackages = true;
-            users.shaaanuu = import ./home.nix;
-            backupFileExtension = "backup";
-            extraSpecialArgs = { inherit inputs; unstable = unstable; };
-          };
-        }
-      ];
-      specialArgs = { inherit inputs; };
+    nixosConfigurations = {
+      toshiba = mkHost "toshiba";
+      zephy = mkHost "zephy";
     };
   };
 }
