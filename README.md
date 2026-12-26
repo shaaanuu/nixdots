@@ -1,12 +1,22 @@
 # nixdots
 
-NixOS config for a minimal SwayFX setup.
+NixOS + Home Manager config for a minimal SwayFX setup across two laptops.
 
 ![1](screenshots/1.png)
 ![2](screenshots/2.png)
 ![3](screenshots/3.png)
 ![4](screenshots/4.png)
 ![5](screenshots/5.png)
+
+## Hosts
+
+| Host | Machine | Hardware | Boot |
+|---|---|---|---|
+| toshiba | Toshiba Satellite C850-B907 | Intel i3 + HD 4000 | Legacy GRUB |
+| zephy | ASUS ROG Zephyrus G14 GA401QM | Ryzen 9 + AMD + RTX 3060 | EFI GRUB |
+
+Both hosts share one flake, one `flake.lock`, one Home Manager configuration,
+and the same desktop/application setup.
 
 ## Stack
 
@@ -42,17 +52,44 @@ sudo ln -s /home/{USER}/nixdots /etc/nixos
 
 change `{USER}` with your username.
 
-### Swap in _your_ hardware config
+### Hardware configuration
 
-Replace `hardware-configuration.nix` with the one generated during your install (at `/etc/nixos/hardware-configuration.nix` before you symlink).
+Each host has its own generated hardware file at `hosts/<host>/hardware-configuration.nix`,
+imported only by that host's `default.nix`. When adding a new machine, generate a
+fresh hardware configuration for it instead of copying another host's UUIDs,
+filesystems, kernel modules or bootloader settings.
 
 ### Build
 
+Toshiba:
+
 ```bash
-sudo nixos-rebuild switch --flake /etc/nixos#nixos
+sudo nixos-rebuild switch --flake /etc/nixos#toshiba
 ```
 
-> The `update` alias in zsh does this exact command, so after the first build just run `update`.
+Zephy:
+
+```bash
+sudo nixos-rebuild switch --flake /etc/nixos#zephy
+```
+
+> The `update` alias in zsh picks the right host automatically via the `hostName`
+> injected by `flake.nix`, so after the first build just run `update` on either machine.
+
+`upgrade` is separate: it updates the shared `flake.lock`
+(`sudo nix flake update --flake /etc/nixos`) without activating anything.
+After upgrading inputs, rebuild only your own host with `update`.
+
+## Structure
+
+- `modules/common.nix` — shared NixOS modules, packages, services, desktop basics and environment.
+- `hosts/toshiba/default.nix`, `hosts/zephy/default.nix` — host-specific NixOS settings
+  (hostname, state version, bootloader, GPU/CPU, optional services).
+- `hosts/<host>/hardware-configuration.nix` — generated, host-specific hardware files.
+- `modules/ollama.nix` — CUDA Ollama service, imported only by Zephy.
+- `home.nix` — one shared Home Manager configuration for `shaaanuu`.
+- `config/` — external application configurations symlinked via `mkOutOfStoreSymlink` in `home.nix`.
+- `assets/` — avatar, wallpaper and other static assets.
 
 ## Modules
 
@@ -93,7 +130,7 @@ flutter config --android-sdk "$ANDROID_HOME"
 
 | Alias | Command |
 | --- | --- |
-| `update` | `sudo nixos-rebuild switch --flake /etc/nixos#nixos` |
+| `update` | `sudo nixos-rebuild switch --flake /etc/nixos#<host>` (automatic) |
 | `upgrade` | `sudo nix flake update --flake /etc/nixos` |
 | `clean` | `sudo nix-collect-garbage -d` |
 | `vpn` | Start WireGuard ProtonVPN |
@@ -139,10 +176,10 @@ Currently rewriting most of this as possible in nix way into `modules/`.
 
 ## Notes
 
-- **Grub device** is hardcoded to `/dev/sda` in `configuration.nix`. Change if needed.
+- **Bootloader** is host-specific: legacy GRUB on `/dev/sda` for toshiba, EFI GRUB on `/boot` for zephy.
 - **Username** is hardcoded to `shaaanuu` throughout. Global find-replace if forking. (lazy, that's why).
-- **Intel GPU** specific vars set: `LIBVA_DRIVER_NAME=i965`, `intel-vaapi-driver`, `libvdpau-va-gl`.
-- **auto-cpufreq**: powersave + no turbo on battery, performance + auto turbo on charger.
+- **Toshiba-only**: `LIBVA_DRIVER_NAME=i965`, `intel-vaapi-driver`, `libvdpau-va-gl`, `auto-cpufreq` (powersave + no turbo on battery, performance + auto turbo on charger).
+- **Zephy-only**: AMD/NVIDIA drivers with PRIME offload, `asusd`, CUDA Ollama (`modules/ollama.nix`).
 - **nix substituters** include SJTU/USTC mirrors (currently for me, this is the fastest and less error showing ones).
 - **[Bun](https://bun.sh/)** paths set in zsh init (no installation process included).
 - **iOS** support via `usbmuxd` + `ifuse` + `libimobiledevice`.
